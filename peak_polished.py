@@ -27,32 +27,40 @@ class PolishedPeak(Peak):
         self._polish_doc()
 
     def _polish_doc(self):
-        """Keep the existing Doc concept and buttons; refine its presentation."""
+        """Build a polished bottom Doc with native, guaranteed-visible labels."""
         style = ttk.Style(self.root)
         style.configure("PeakDoc.TFrame", background="#12252d", borderwidth=0, padding=(10, 8))
-        style.configure("PeakDoc.TButton", font=("Segoe UI", 10, "bold"), padding=(10, 6),
-                        background="#1d3940", foreground="#f1f5ed", borderwidth=0)
-        style.map("PeakDoc.TButton",
-                  background=[("active", "#31564f"), ("pressed", "#274940")],
-                  foreground=[("disabled", "#8b9b96")])
         style.configure("PeakDoc.TLabel", background="#12252d", foreground="#d7e5df",
                         font=("Segoe UI", 9, "bold"))
+
         for child in self.dock.winfo_children():
             child.destroy()
+
         self.dock.configure(style="PeakDoc.TFrame")
-        # Label the dock explicitly so users can identify it as the Doc.
-        ttk.Label(self.dock, text="Doc", style="PeakDoc.TLabel").pack(side="left", padx=(2, 8))
-        ttk.Separator(self.dock, orient="vertical").pack(side="left", fill="y", padx=5)
-        ttk.Button(self.dock, text="⊞ Start", style="PeakDoc.TButton",
-                   command=self.toggle_menu).pack(side="left", padx=(0, 6))
-        ttk.Separator(self.dock, orient="vertical").pack(side="left", fill="y", padx=5)
-        for label, callback in (("Files", self.open_files), ("Notes", self.open_notes),
-                                ("Terminal", self.open_terminal), ("Browser", self.open_browser)):
-            ttk.Button(self.dock, text=label, style="PeakDoc.TButton",
-                       command=callback).pack(side="left", padx=3)
-        ttk.Separator(self.dock, orient="vertical").pack(side="left", fill="y", padx=5)
-        ttk.Label(self.dock, text="PEAK", style="PeakDoc.TLabel").pack(side="left", padx=(4, 6))
-        self.clock = ttk.Label(self.dock, text="", style="PeakDoc.TLabel", padding=(8, 5))
+
+        def doc_button(parent, label, command):
+            return tk.Button(parent, text=label, command=command,
+                             bg="#1d3940", fg="#ffffff",
+                             activebackground="#31564f", activeforeground="#ffffff",
+                             font=("Segoe UI", 10, "bold"), relief="flat",
+                             borderwidth=0, padx=11, pady=7, cursor="hand2")
+
+        tk.Label(self.dock, text="Doc", bg="#12252d", fg="#d7e5df",
+                 font=("Segoe UI", 9, "bold")).pack(side="left", padx=(2, 8))
+        tk.Frame(self.dock, width=1, bg="#4d6968").pack(side="left", fill="y", padx=5)
+
+        doc_button(self.dock, "⊞  Start", self.toggle_menu).pack(side="left", padx=(0, 5))
+        tk.Frame(self.dock, width=1, bg="#4d6968").pack(side="left", fill="y", padx=5)
+
+        for label, callback in (("▤  Files", self.open_files), ("✎  Notes", self.open_notes),
+                                ("⌘  Terminal", self.open_terminal), ("◎  Browser", self.open_browser)):
+            doc_button(self.dock, label, callback).pack(side="left", padx=3)
+
+        tk.Frame(self.dock, width=1, bg="#4d6968").pack(side="left", fill="y", padx=5)
+        tk.Label(self.dock, text="PEAK", bg="#12252d", fg="#d7e5df",
+                 font=("Segoe UI", 9, "bold")).pack(side="left", padx=(4, 6))
+        self.clock = tk.Label(self.dock, text="", bg="#12252d", fg="#d7e5df",
+                              font=("Segoe UI", 9, "bold"), padx=8, pady=5)
         self.clock.pack(side="left")
         self.dock.lift()
 
