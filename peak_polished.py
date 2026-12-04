@@ -40,6 +40,9 @@ class PolishedPeak(Peak):
         for child in self.dock.winfo_children():
             child.destroy()
         self.dock.configure(style="PeakDoc.TFrame")
+        # Label the dock explicitly so users can identify it as the Doc.
+        ttk.Label(self.dock, text="Doc", style="PeakDoc.TLabel").pack(side="left", padx=(2, 8))
+        ttk.Separator(self.dock, orient="vertical").pack(side="left", fill="y", padx=5)
         ttk.Button(self.dock, text="⊞ Start", style="PeakDoc.TButton",
                    command=self.toggle_menu).pack(side="left", padx=(0, 6))
         ttk.Separator(self.dock, orient="vertical").pack(side="left", fill="y", padx=5)
